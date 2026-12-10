@@ -1,0 +1,48 @@
+{
+  "company": {
+    "name": "Northstar",
+    "fullName": "Northstar Technologies, Inc.",
+    "tagline": "Building what’s next, together.",
+    "description": "Northstar is a global technology company helping teams do their best work through thoughtful software, trusted partnerships, and a commitment to lasting progress.",
+    "founded": "2012",
+    "employees": 248,
+    "departments": 8,
+    "locations": 5,
+    "website": "northstar.example",
+    "industry": "Technology",
+    "headquarters": "San Francisco, CA",
+    "address": "455 Mission Street, Suite 1800, San Francisco, CA 94105",
+    "phone": "+1 (415) 555-0148",
+    "email": "hello@northstar.example"
+  },
+  "departments": [
+    { "id": "engineering", "name": "Engineering", "lead": "Maya Chen", "employees": 68, "icon": "code", "color": "blue", "description": "Builds and maintains the products and platforms our customers rely on." },
+    { "id": "design", "name": "Design", "lead": "Jordan Lee", "employees": 24, "icon": "palette", "color": "violet", "description": "Creates intuitive, accessible experiences across every Northstar product." },
+    { "id": "product", "name": "Product", "lead": "Alex Morgan", "employees": 21, "icon": "layers", "color": "amber", "description": "Connects customer needs, business strategy, and product direction." },
+    { "id": "marketing", "name": "Marketing", "lead": "Sam Rivera", "employees": 32, "icon": "megaphone", "color": "pink", "description": "Shares the Northstar story and builds meaningful customer relationships." },
+    { "id": "people", "name": "People & Culture", "lead": "Taylor Brooks", "employees": 18, "icon": "heart", "color": "rose", "description": "Supports our people and shapes a culture where everyone can thrive." },
+    { "id": "sales", "name": "Sales", "lead": "Chris Patel", "employees": 41, "icon": "chart", "color": "green", "description": "Partners with organizations to help them get more from Northstar." },
+    { "id": "operations", "name": "Operations", "lead": "Avery Kim", "employees": 26, "icon": "settings", "color": "cyan", "description": "Keeps our business running smoothly, securely, and sustainably." },
+    { "id": "finance", "name": "Finance", "lead": "Riley Adams", "employees": 18, "icon": "wallet", "color": "orange", "description": "Guides financial planning and enables responsible company growth." }
+  ],
+  "employees": [
+    { "id": 1, "name": "Maya Chen", "role": "VP of Engineering", "department": "Engineering", "location": "San Francisco", "email": "maya.chen@northstar.example", "initials": "MC", "color": "blue" },
+    { "id": 2, "name": "Jordan Lee", "role": "Head of Design", "department": "Design", "location": "New York", "email": "jordan.lee@northstar.example", "initials": "JL", "color": "violet" },
+    { "id": 3, "name": "Alex Morgan", "role": "Director of Product", "department": "Product", "location": "San Francisco", "email": "alex.morgan@northstar.example", "initials": "AM", "color": "amber" },
+    { "id": 4, "name": "Sam Rivera", "role": "Marketing Director", "department": "Marketing", "location": "Austin", "email": "sam.rivera@northstar.example", "initials": "SR", "color": "pink" },
+    { "id": 5, "name": "Taylor Brooks", "role": "People Partner", "department": "People & Culture", "location": "New York", "email": "taylor.brooks@northstar.example", "initials": "TB", "color": "rose" },
+    { "id": 6, "name": "Chris Patel", "role": "VP of Sales", "department": "Sales", "location": "London", "email": "chris.patel@northstar.example", "initials": "CP", "color": "green" },
+    { "id": 7, "name": "Avery Kim", "role": "Operations Lead", "department": "Operations", "location": "San Francisco", "email": "avery.kim@northstar.example", "initials": "AK", "color": "cyan" },
+    { "id": 8, "name": "Riley Adams", "role": "Finance Director", "department": "Finance", "location": "Chicago", "email": "riley.adams@northstar.example", "initials": "RA", "color": "orange" },
+    { "id": 9, "name": "Noah Williams", "role": "Senior Software Engineer", "department": "Engineering", "location": "London", "email": "noah.williams@northstar.example", "initials": "NW", "color": "blue" },
+    { "id": 10, "name": "Olivia Garcia", "role": "Product Designer", "department": "Design", "location": "Austin", "email": "olivia.garcia@northstar.example", "initials": "OG", "color": "violet" },
+    { "id": 11, "name": "Ethan Wilson", "role": "Account Executive", "department": "Sales", "location": "New York", "email": "ethan.wilson@northstar.example", "initials": "EW", "color": "green" },
+    { "id": 12, "name": "Isabella Martinez", "role": "Content Strategist", "department": "Marketing", "location": "San Francisco", "email": "isabella.martinez@northstar.example", "initials": "IM", "color": "pink" }
+  ],
+  "announcements": [
+    { "id": 1, "category": "Company news", "title": "Northstar named one of the Best Places to Work", "date": "Dec 9, 2026", "author": "People & Culture", "excerpt": "We’re proud to share that Northstar has been recognized for the people-first culture we’ve built together. Thank you for making this a place where everyone can do their best work.", "featured": true, "unread": true },
+    { "id": 2, "category": "Events", "title": "Save the date: Winter all-hands", "date": "Dec 7, 2026", "author": "Internal Communications", "excerpt": "Join us on December 18 for a look back at the year, a few exciting updates, and time to celebrate everything we’ve accomplished as a team.", "featured": false, "unread": true },
+    { "id": 3, "category": "People", "title": "Welcome our newest Northstars", "date": "Dec 2, 2026", "author": "People & Culture", "excerpt": "Please join us in welcoming the talented people who joined Northstar this month. We’re so glad you’re here.", "featured": false },
+    { "id": 4, "category": "Benefits", "title": "A reminder: benefits enrollment closes Friday", "date": "Nov 27, 2026", "author": "People & Culture", "excerpt": "There’s still time to review your benefits selections for the coming year. Visit the employee benefits portal before Friday’s deadline.", "featured": false }
+  ]
+}
