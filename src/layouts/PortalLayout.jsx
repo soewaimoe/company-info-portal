@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Building2, Network, UsersRound, ContactRound,
-  Megaphone, Menu, X, Search, Bell, Command, LogOut,
+  Megaphone, Menu, X, Search, Bell, Command, LogOut, ShieldCheck, UserRound,
 } from 'lucide-react'
 import BrandMark from '../components/BrandMark'
 import StatePanel from '../components/StatePanel'
@@ -20,9 +20,15 @@ const navigation = [
   { label: 'Announcements', to: '/announcements', icon: Megaphone },
 ]
 
+const roleNavigation = [
+  { label: 'My profile', to: '/profile', icon: UserRound },
+  { label: 'User management', to: '/users', icon: ShieldCheck, roles: ['ADMIN'] },
+]
+
 const pageNames = {
   '/': 'Overview', '/company': 'Company', '/departments': 'Departments',
   '/employees': 'Employees', '/contacts': 'Contacts', '/announcements': 'Announcements',
+  '/profile': 'My profile', '/users': 'User management', '/access-denied': 'Access denied',
 }
 
 export default function PortalLayout() {
@@ -113,6 +119,20 @@ export default function PortalLayout() {
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
             </NavLink>
           ))}
+        </nav>
+        <nav className="primary-nav role-navigation" aria-label="Account navigation">
+          {roleNavigation
+            .filter((item) => !item.roles || item.roles.includes(profile.role))
+            .map(({ label, to, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                onClick={closeMenu}
+                className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+              >
+                <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
+              </NavLink>
+            ))}
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-note">

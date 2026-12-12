@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function role() {
+      return signedIn() && 'role' in request.auth.token
+        ? request.auth.token.role
+        : (
+            exists(/databases/$(database)/documents/users/$(request.auth.uid))
+              ? userDoc().data.role
+              : 'none'
+          );
+    }
+
+    function isActive() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.active == true;
+    }
+
+    function isAdmin() {
+      return isActive() && role() == 'ADMIN';
+    }
+
+    function isHr() {
+      return isActive() && role() == 'HR';
+    }
+
+    function isManager() {
+      return isActive() && role() == 'MANAGER';
+    }
+
+    function isEmployee() {
+      return isActive() && role() == 'EMPLOYEE';
+    }
+
+    function canManageAll() {
+      return isAdmin() || isHr();
+    }
+
+    function departmentId() {
+      return userDoc().data.departmentId;
+    }
+
+    match /users/{uid} {
+      allow read: if isActive() && (isAdmin() || request.auth.uid == uid);
+      allow create, update, delete: if false;
+    }
+
+    match /companies/{companyId} {
+      allow read: if isActive();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /departments/{departmentId} {
+      allow read: if isActive();
+      allow create, update, delete: if canManageAll();
+    }
+
+    match /employees/{employeeId} {
+      allow read: if isActive()
+        && (
+          isAdmin()
+          || isHr()
+          || (isManager() && resource.data.departmentId == departmentId())
+          || (isEmployee() && resource.data.userId == request.auth.uid)
+        );
+      allow create, update, delete: if isAdmin()
+        || (isHr())
+        || (isManager()
+          && request.resource.data.departmentId == departmentId()
+          && resource.data.departmentId == departmentId());
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if isActive()
+        && (
+          canManageAll()
+          || resource.data.published == true
+        );
+      allow create, update, delete: if isAdmin() || isHr();
+    }
+
+    match /contacts/{contactId} {
+      allow read: if isActive();
+      allow create, update, delete: if isAdmin() || isHr();
+    }
+
+    match /schema_migrations/{migrationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

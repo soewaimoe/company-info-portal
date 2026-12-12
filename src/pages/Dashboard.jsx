@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
 import Avatar from '../components/Avatar'
 import StatePanel from '../components/StatePanel'
+import { useAuth } from '../auth/useAuth'
 
 const formattedDate = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
@@ -14,15 +15,26 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
 
 export default function Dashboard() {
   const { company, departments, employees, announcements } = useOutletContext()
+  const { user, profile } = useAuth()
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Team member'
+  const greetingName = displayName.split(/\s+/)[0]
+  const visibleEmployees = profile?.role === 'MANAGER'
+    ? employees.filter((employee) => employee.departmentId === profile.department_id)
+    : profile?.role === 'EMPLOYEE'
+      ? employees.filter((employee) => employee.id === profile.employee_id)
+      : employees
+  const visibleDepartments = profile?.role === 'MANAGER'
+    ? departments.filter((department) => department.id === profile.department_id)
+    : departments
   const companyStats = company || { employees: 0, departments: departments.length, locations: 0 }
   const stats = [
-    { label: 'People', value: companyStats.employees, change: 'Across the company', icon: UsersRound, tone: 'blue' },
-    { label: 'Departments', value: String(departments.length).padStart(2, '0'), change: 'Across our teams', icon: Network, tone: 'violet' },
+    { label: profile?.role === 'EMPLOYEE' ? 'My profile' : 'People', value: profile?.role === 'EMPLOYEE' ? '1' : (visibleEmployees.length || companyStats.employees), change: profile?.role === 'EMPLOYEE' ? 'Your employee record' : 'Across the company', icon: UsersRound, tone: 'blue' },
+    { label: 'Departments', value: String(visibleDepartments.length).padStart(2, '0'), change: profile?.role === 'MANAGER' ? 'Your department' : 'Across our teams', icon: Network, tone: 'violet' },
     { label: 'Office locations', value: String(companyStats.locations).padStart(2, '0'), change: 'Across our regions', icon: MapPin, tone: 'green' },
   ]
   return (
     <>
-      <PageHeader eyebrow={formattedDate} title="Good morning, Jamie 👋" description="Here’s what’s happening across Northstar today." />
+      <PageHeader eyebrow={formattedDate} title={`Good morning, ${greetingName} 👋`} description={`Here’s what’s happening across ${company?.name || 'the company'} today.`} />
       <section className="welcome-card">
         <div className="welcome-content">
           <span className="welcome-kicker"><Sparkles size={14} /> A little about us</span>
@@ -52,7 +64,7 @@ export default function Dashboard() {
           <SectionHeading title="Meet the team" link="All employees" to="/employees" />
           <p className="card-subtitle">A few of the people making things happen.</p>
           <div className="people-list">
-            {employees.length ? employees.slice(0, 4).map((person) => (
+            {visibleEmployees.length ? visibleEmployees.slice(0, 4).map((person) => (
               <div className="person-row" key={person.id}>
                 <Avatar employee={person} />
                 <div className="person-info"><strong>{person.name}</strong><span>{person.role}</span></div>
@@ -80,7 +92,7 @@ export default function Dashboard() {
         <SectionHeading title="Our departments" link="Explore teams" to="/departments" />
         <p className="card-subtitle">Great work is a team effort. Meet the groups behind it.</p>
         <div className="department-strip">
-          {departments.slice(0, 4).map((department) => (
+          {visibleDepartments.slice(0, 4).map((department) => (
             <Link to="/departments" className="department-chip" key={department.id}>
               <span className={`department-dot dot-${department.color}`} />
               <span>{department.name}</span><span className="department-count">{department.employees}</span><ArrowUpRight size={14} className="chip-arrow" />

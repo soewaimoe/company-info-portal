@@ -10,8 +10,8 @@ export default function ProtectedRoute({ children }) {
     return (
       <main className="auth-page">
         <section className="auth-card">
-          <h1>Connect your Supabase project</h1>
-          <p>Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in your local environment, then restart Vite.</p>
+          <h1>Connect your Firebase project</h1>
+          <p>Set the <code>VITE_FIREBASE_*</code> variables in your local environment, then restart Vite.</p>
         </section>
       </main>
     )

@@ -370,3 +370,28 @@ button { color: inherit; }
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 :focus-visible { outline: 2px solid #6d93eb; outline-offset: 2px; }
+.admin-record-manager { margin-top: 18px; }
+.admin-record-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.admin-record-heading h2 { margin:0; font-size:16px; }
+.admin-record-form { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px; padding:14px; margin-bottom:12px; border:1px solid var(--line); border-radius:10px; background:#fafbfe; }
+.admin-record-form label { display:grid; gap:6px; font-size:12px; font-weight:600; }
+.admin-record-form input,.admin-record-form textarea,.admin-record-form select { width:100%; border:1px solid #dfe5ef; border-radius:8px; background:white; padding:9px 10px; font-size:13px; }
+.admin-record-form textarea { min-height:80px; resize:vertical; }
+.admin-record-actions { grid-column:1/-1; display:flex; gap:8px; }
+.secondary-button { border:1px solid #dfe5ef; border-radius:8px; background:white; padding:9px 12px; cursor:pointer; }
+.admin-record-list { display:grid; border-top:1px solid var(--line); }
+.admin-record-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; border-bottom:1px solid var(--line); font-size:13px; }
+.admin-record-row > div { display:flex; gap:6px; }
+.admin-record-row button { border:1px solid #dfe5ef; border-radius:7px; background:white; padding:6px 9px; cursor:pointer; }
+.danger-button { color:#b42318; border-color:#f1bcbc!important; }
+.admin-record-error,.admin-record-success { margin:8px 0; font-size:12px; }
+.admin-record-error { color:#b42318; }
+.admin-record-success { color:#137a50; }
+.link-button { margin-top:10px; border:0; background:none; color:#4779ef; cursor:pointer; }
+.auth-success { color:#137a50; font-size:12px; text-align:center; }
+.role-navigation { margin-top:12px; padding-top:12px; border-top:1px solid #ffffff12; }
+.sidebar .primary-nav { overflow-y:auto; }
+@media (max-width:760px) {
+  .admin-record-form { grid-template-columns:1fr; }
+  .admin-record-row { align-items:flex-start; padding:8px 0; }
+}

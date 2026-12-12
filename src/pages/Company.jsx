@@ -2,14 +2,42 @@ import { ArrowUpRight, Globe2, MapPin, Phone, Mail, CalendarDays, UsersRound, Bu
 import { useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import StatePanel from '../components/StatePanel'
+import AdminRecordManager from '../components/AdminRecordManager'
+import { companyService } from '../firebase/services/companyService'
+import { useAuth } from '../auth/useAuth'
 
 export default function Company() {
   const { company } = useOutletContext()
+  const { profile } = useAuth()
+  const canManage = profile?.role === 'ADMIN'
   if (!company) {
     return (
       <>
         <PageHeader eyebrow="WHO WE ARE" title="The company" description="Company details will appear here when they are available." />
-        <StatePanel title="Company profile is empty" message="Ask an administrator to configure the company profile in Supabase." />
+        <StatePanel title="Company profile is empty" message="Ask an administrator to configure the company profile in Firebase." />
+        {canManage && (
+          <AdminRecordManager
+            title="Company administration"
+            records={[]}
+            fields={[
+              { name: 'name', label: 'Short name', required: true },
+              { name: 'fullName', label: 'Full name', required: true },
+              { name: 'tagline', label: 'Tagline' },
+              { name: 'description', label: 'Description', type: 'textarea' },
+              { name: 'founded', label: 'Founded year' },
+              { name: 'industry', label: 'Industry' },
+              { name: 'headquarters', label: 'Headquarters' },
+              { name: 'address', label: 'Address' },
+              { name: 'phone', label: 'Phone' },
+              { name: 'email', label: 'Email', type: 'email' },
+              { name: 'website', label: 'Website' },
+            ]}
+            onCreate={(data) => companyService.create({ ...data, foundedYear: Number(data.founded || 0) })}
+            onUpdate={() => Promise.resolve()}
+            onDelete={() => Promise.resolve()}
+            label={(record) => record.fullName || record.name}
+          />
+        )}
       </>
     )
   }
@@ -25,6 +53,35 @@ export default function Company() {
           <a href={`https://${company.website}`} className="website-link" target="_blank" rel="noreferrer">{company.website}<ArrowUpRight size={15} /></a>
         </div>
       </section>
+      {canManage && (
+        <AdminRecordManager
+          title="Company administration"
+          records={company ? [{ ...company, id: company.id }] : []}
+          fields={[
+            { name: 'name', label: 'Short name', required: true },
+            { name: 'fullName', label: 'Full name', required: true },
+            { name: 'tagline', label: 'Tagline' },
+            { name: 'description', label: 'Description', type: 'textarea' },
+            { name: 'founded', label: 'Founded year' },
+            { name: 'industry', label: 'Industry' },
+            { name: 'headquarters', label: 'Headquarters' },
+            { name: 'address', label: 'Address' },
+            { name: 'phone', label: 'Phone' },
+            { name: 'email', label: 'Email', type: 'email' },
+            { name: 'website', label: 'Website' },
+          ]}
+          onCreate={(data) => companyService.create({
+            ...data,
+            foundedYear: Number(data.founded || 0),
+          })}
+          onUpdate={(id, data) => companyService.update(id, {
+            ...data,
+            foundedYear: Number(data.founded || 0),
+          })}
+          onDelete={(id) => companyService.remove(id)}
+          label={(record) => record.fullName || record.name}
+        />
+      )}
       <div className="company-layout">
         <section className="content-card about-card">
           <h2 className="card-title">Our story</h2>

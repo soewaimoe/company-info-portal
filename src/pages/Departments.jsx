@@ -3,12 +3,26 @@ import { Link, useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import Avatar from '../components/Avatar'
 import StatePanel from '../components/StatePanel'
+import AdminRecordManager from '../components/AdminRecordManager'
+import { departmentService } from '../firebase/services/departmentService'
+import { useAuth } from '../auth/useAuth'
 
 const icons = { code: Code2, palette: Palette, layers: Layers3, megaphone: Megaphone, heart: Heart, chart: ChartNoAxesColumnIncreasing, settings: Settings2, wallet: Wallet }
 
 export default function Departments() {
   const { company, departments, employees } = useOutletContext()
+  const { profile } = useAuth()
   const leaders = Object.fromEntries(employees.map((person) => [person.name, person]))
+  const canManage = ['ADMIN', 'HR'].includes(profile?.role)
+  const departmentRecords = departments.map((department) => ({
+    id: department.id,
+    name: department.name,
+    leadName: department.lead,
+    memberCount: department.employees,
+    icon: department.icon,
+    color: department.color,
+    description: department.description,
+  }))
   return (
     <>
       <PageHeader eyebrow="HOW WE WORK" title="Our departments" description="Different disciplines, shared ambition. Get to know the teams that make Northstar." />
@@ -34,6 +48,24 @@ export default function Departments() {
           )
         })}
       </div> : <StatePanel title="No departments yet" message="Department details will appear here when available." />}
+      {canManage && (
+        <AdminRecordManager
+          title="Department administration"
+          records={departmentRecords}
+          fields={[
+            { name: 'name', label: 'Department name', required: true },
+            { name: 'leadName', label: 'Department lead' },
+            { name: 'memberCount', label: 'Member count', type: 'number' },
+            { name: 'icon', label: 'Icon name' },
+            { name: 'color', label: 'Color name' },
+            { name: 'description', label: 'Description', type: 'textarea' },
+          ]}
+          onCreate={(data) => departmentService.create({ ...data, memberCount: Number(data.memberCount || 0) })}
+          onUpdate={(id, data) => departmentService.update(id, { ...data, memberCount: Number(data.memberCount || 0) })}
+          onDelete={(id) => departmentService.remove(id)}
+          label={(record) => record.name}
+        />
+      )}
     </>
   )
 }

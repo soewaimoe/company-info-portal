@@ -1,67 +1,71 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+} from 'firebase/auth'
+import { doc, getDoc } from 'firebase/firestore'
 import { AuthContext } from './AuthContext'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { auth, db, isFirebaseConfigured } from '../firebase'
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [loading, setLoading] = useState(isFirebaseConfigured)
   const [profileLoading, setProfileLoading] = useState(false)
   const [error, setError] = useState('')
   const currentUserId = useRef(null)
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return undefined
+    if (!isFirebaseConfigured) return undefined
 
     let active = true
-    const updateSession = (nextSession) => {
-      const nextUserId = nextSession?.user?.id ?? null
+    const updateSession = (nextUser) => {
+      const nextUserId = nextUser?.uid ?? null
       if (currentUserId.current !== nextUserId) {
         currentUserId.current = nextUserId
         setProfile(null)
         setProfileLoading(Boolean(nextUserId))
         setError('')
       }
-      setSession(nextSession)
+      setSession(nextUser ? { user: nextUser } : null)
       setLoading(false)
     }
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (active) updateSession(nextSession)
-    })
-
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      if (active) updateSession(nextUser)
+    }, (authError) => {
       if (!active) return
-      if (sessionError) setError(sessionError.message)
-      updateSession(data.session)
-    }).catch((sessionError) => {
-      if (!active) return
-      setError(sessionError.message || 'Unable to restore your session.')
+      setError(authError.message || 'Unable to restore your session.')
       setLoading(false)
     })
 
     return () => {
       active = false
-      subscription.unsubscribe()
+      unsubscribe()
     }
   }, [])
 
-  const userId = session?.user?.id
+  const userId = session?.user?.uid
 
   useEffect(() => {
     if (!userId) return undefined
 
     let active = true
-    supabase
-      .from('profiles')
-      .select('id, full_name, role, department_id')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data, error: profileError }) => {
+    getDoc(doc(db, 'users', userId))
+      .then((profileSnapshot) => {
         if (!active) return
-        if (profileError) throw profileError
-        if (!data) throw new Error('Your account profile is missing. Ask an administrator to check the Supabase profile trigger.')
-        setProfile(data)
+        if (!profileSnapshot.exists()) throw new Error('Your account profile is missing. Ask an administrator to check the Firebase users collection.')
+        const data = { id: profileSnapshot.id, ...profileSnapshot.data() }
+        if (data.active === false) throw new Error('Your account is disabled.')
+        setProfile({
+          id: data.id,
+          full_name: data.fullName,
+          role: String(data.role || 'EMPLOYEE').toUpperCase(),
+          department_id: data.departmentId || null,
+          employee_id: data.employeeId || null,
+        })
         setError('')
       })
       .catch((profileError) => {
@@ -84,28 +88,32 @@ export function AuthProvider({ children }) {
     profile,
     loading: loading || profileLoading,
     error,
-    configured: isSupabaseConfigured,
+    configured: isFirebaseConfigured,
     async signIn(email, password) {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
-      if (signInError) throw signInError
+      await signInWithEmailAndPassword(auth, email, password)
     },
     async signOut() {
-      const { error: signOutError } = await supabase.auth.signOut()
-      if (signOutError) throw signOutError
+      await firebaseSignOut(auth)
+    },
+    async resetPassword(email) {
+      await sendPasswordResetEmail(auth, email)
     },
     async retryProfile() {
       if (!userId) return
       setProfileLoading(true)
       setError('')
       try {
-        const { data, error: profileError } = await supabase
-          .from('profiles')
-          .select('id, full_name, role, department_id')
-          .eq('id', userId)
-          .maybeSingle()
-        if (profileError) throw profileError
-        if (!data) throw new Error('Your account profile is missing. Ask an administrator to check the Supabase profile trigger.')
-        setProfile(data)
+        const profileSnapshot = await getDoc(doc(db, 'users', userId))
+        if (!profileSnapshot.exists()) throw new Error('Your account profile is missing. Ask an administrator to check the Firebase users collection.')
+        const data = { id: profileSnapshot.id, ...profileSnapshot.data() }
+        if (data.active === false) throw new Error('Your account is disabled.')
+        setProfile({
+          id: data.id,
+          full_name: data.fullName,
+          role: String(data.role || 'EMPLOYEE').toUpperCase(),
+          department_id: data.departmentId || null,
+          employee_id: data.employeeId || null,
+        })
       } catch (profileError) {
         setError(profileError.message || 'Unable to load your account profile.')
         setProfile(null)

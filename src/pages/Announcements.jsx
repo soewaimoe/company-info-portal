@@ -3,12 +3,27 @@ import { CalendarDays, Clock3, Megaphone } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import StatePanel from '../components/StatePanel'
+import AdminRecordManager from '../components/AdminRecordManager'
+import { announcementService } from '../firebase/services/announcementService'
+import { useAuth } from '../auth/useAuth'
 
 export default function Announcements() {
   const { announcements } = useOutletContext()
+  const { profile } = useAuth()
   const [activeCategory, setActiveCategory] = useState('All updates')
   const categories = ['All updates', ...new Set(announcements.map((item) => item.category))]
   const filteredAnnouncements = activeCategory === 'All updates' ? announcements : announcements.filter((item) => item.category === activeCategory)
+  const canManage = ['ADMIN', 'HR'].includes(profile?.role)
+  const announcementRecords = announcements.map((item) => ({
+    id: item.id,
+    title: item.title,
+    content: item.excerpt,
+    excerpt: item.excerpt,
+    category: item.category,
+    author: item.author,
+    published: true,
+    featured: item.featured,
+  }))
   return (
     <>
       <PageHeader eyebrow="THE LATEST" title="Announcements" description="The news, notes, and moments worth sharing across Northstar." />
@@ -30,6 +45,24 @@ export default function Announcements() {
           ))}
         </div>
       ) : <StatePanel title="No updates in this category" message="Choose another category to see more company news." />}
+      {canManage && (
+        <AdminRecordManager
+          title="Announcement administration"
+          records={announcementRecords}
+          fields={[
+            { name: 'title', label: 'Title', required: true },
+            { name: 'category', label: 'Category', required: true },
+            { name: 'content', label: 'Content', type: 'textarea', required: true },
+            { name: 'author', label: 'Author' },
+            { name: 'published', label: 'Published', type: 'checkbox', defaultValue: true },
+            { name: 'featured', label: 'Featured', type: 'checkbox', defaultValue: false },
+          ]}
+          onCreate={(data) => announcementService.create({ ...data, excerpt: data.content })}
+          onUpdate={(id, data) => announcementService.update(id, { ...data, excerpt: data.content })}
+          onDelete={(id) => announcementService.remove(id)}
+          label={(record) => record.title}
+        />
+      )}
     </>
   )
 }
