@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Building2, UsersRound, Network, MapPin, Sparkles, CalendarDays, Clock3 } from 'lucide-react'
-import data from '../data/company.json'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
 import Avatar from '../components/Avatar'
@@ -14,11 +13,12 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
 }).format(new Date()).toUpperCase()
 
 export default function Dashboard() {
-  const { company, departments, employees, announcements } = data
+  const { company, departments, employees, announcements } = useOutletContext()
+  const companyStats = company || { employees: 0, departments: departments.length, locations: 0 }
   const stats = [
-    { label: 'People', value: company.employees, change: '+12 this quarter', icon: UsersRound, tone: 'blue' },
+    { label: 'People', value: companyStats.employees, change: 'Across the company', icon: UsersRound, tone: 'blue' },
     { label: 'Departments', value: String(departments.length).padStart(2, '0'), change: 'Across our teams', icon: Network, tone: 'violet' },
-    { label: 'Office locations', value: String(company.locations).padStart(2, '0'), change: 'Across 3 regions', icon: MapPin, tone: 'green' },
+    { label: 'Office locations', value: String(companyStats.locations).padStart(2, '0'), change: 'Across our regions', icon: MapPin, tone: 'green' },
   ]
   return (
     <>
@@ -26,9 +26,9 @@ export default function Dashboard() {
       <section className="welcome-card">
         <div className="welcome-content">
           <span className="welcome-kicker"><Sparkles size={14} /> A little about us</span>
-          <h2>{company.tagline}</h2>
-          <p>We’re a team of {company.employees} curious minds working across the world to make work better for everyone.</p>
-          <Link to="/company" className="welcome-link">Get to know Northstar <ArrowRight size={16} /></Link>
+          <h2>{company?.tagline || 'Building what’s next, together.'}</h2>
+          <p>We’re a team of {companyStats.employees} curious minds working across the world to make work better for everyone.</p>
+          <Link to="/company" className="welcome-link">Get to know {company?.name || 'the company'} <ArrowRight size={16} /></Link>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
@@ -52,13 +52,13 @@ export default function Dashboard() {
           <SectionHeading title="Meet the team" link="All employees" to="/employees" />
           <p className="card-subtitle">A few of the people making things happen.</p>
           <div className="people-list">
-            {employees.slice(0, 4).map((person) => (
+            {employees.length ? employees.slice(0, 4).map((person) => (
               <div className="person-row" key={person.id}>
                 <Avatar employee={person} />
                 <div className="person-info"><strong>{person.name}</strong><span>{person.role}</span></div>
                 <span className="person-department">{person.department}</span>
               </div>
-            ))}
+            )) : <StatePanel title="No team members yet" message="Employee details will appear here when available." />}
           </div>
         </section>
         <section className="content-card announcements-card">

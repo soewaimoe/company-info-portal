@@ -1,23 +1,23 @@
 import { useState } from 'react'
 import { CalendarDays, Clock3, Megaphone } from 'lucide-react'
-import data from '../data/company.json'
+import { useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import StatePanel from '../components/StatePanel'
 
-const categories = ['All updates', ...new Set(data.announcements.map((item) => item.category))]
-
 export default function Announcements() {
+  const { announcements } = useOutletContext()
   const [activeCategory, setActiveCategory] = useState('All updates')
-  const announcements = activeCategory === 'All updates' ? data.announcements : data.announcements.filter((item) => item.category === activeCategory)
+  const categories = ['All updates', ...new Set(announcements.map((item) => item.category))]
+  const filteredAnnouncements = activeCategory === 'All updates' ? announcements : announcements.filter((item) => item.category === activeCategory)
   return (
     <>
       <PageHeader eyebrow="THE LATEST" title="Announcements" description="The news, notes, and moments worth sharing across Northstar." />
       <div className="announcement-filters" aria-label="Filter announcements">
         {categories.map((category) => <button key={category} className={`filter-pill${activeCategory === category ? ' selected' : ''}`} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category}>{category}</button>)}
       </div>
-      {announcements.length ? (
+      {filteredAnnouncements.length ? (
         <div className="announcement-list">
-          {announcements.map((item) => (
+          {filteredAnnouncements.map((item) => (
             <article className={`content-card announcement-card${item.featured ? ' featured-announcement' : ''}`} key={item.id}>
               <div className="announcement-symbol"><Megaphone size={19} /></div>
               <div className="announcement-main">
