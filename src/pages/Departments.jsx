@@ -1,19 +1,20 @@
 import { Code2, Palette, Layers3, Megaphone, Heart, ChartNoAxesColumnIncreasing, Settings2, Wallet, ArrowUpRight, UsersRound } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import data from '../data/company.json'
+import { Link, useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import Avatar from '../components/Avatar'
+import StatePanel from '../components/StatePanel'
 
 const icons = { code: Code2, palette: Palette, layers: Layers3, megaphone: Megaphone, heart: Heart, chart: ChartNoAxesColumnIncreasing, settings: Settings2, wallet: Wallet }
-const leaders = Object.fromEntries(data.employees.map((person) => [person.name, person]))
 
 export default function Departments() {
+  const { company, departments, employees } = useOutletContext()
+  const leaders = Object.fromEntries(employees.map((person) => [person.name, person]))
   return (
     <>
       <PageHeader eyebrow="HOW WE WORK" title="Our departments" description="Different disciplines, shared ambition. Get to know the teams that make Northstar." />
-      <div className="directory-summary"><span><strong>{data.departments.length}</strong> teams</span><span className="summary-separator" /><span><strong>{data.company.employees}</strong> people across Northstar</span></div>
-      <div className="department-grid">
-        {data.departments.map((department) => {
+      <div className="directory-summary"><span><strong>{departments.length}</strong> teams</span><span className="summary-separator" /><span><strong>{company?.employees || 0}</strong> people across Northstar</span></div>
+      {departments.length ? <div className="department-grid">
+        {departments.map((department) => {
           const Icon = icons[department.icon] || UsersRound
           const lead = leaders[department.lead]
           return (
@@ -32,7 +33,7 @@ export default function Departments() {
             </article>
           )
         })}
-      </div>
+      </div> : <StatePanel title="No departments yet" message="Department details will appear here when available." />}
     </>
   )
 }

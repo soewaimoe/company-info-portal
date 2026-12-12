@@ -1,9 +1,18 @@
 import { ArrowUpRight, Globe2, MapPin, Phone, Mail, CalendarDays, UsersRound, Building2, Network } from 'lucide-react'
-import data from '../data/company.json'
+import { useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import StatePanel from '../components/StatePanel'
 
 export default function Company() {
-  const { company } = data
+  const { company } = useOutletContext()
+  if (!company) {
+    return (
+      <>
+        <PageHeader eyebrow="WHO WE ARE" title="The company" description="Company details will appear here when they are available." />
+        <StatePanel title="Company profile is empty" message="Ask an administrator to configure the company profile in Supabase." />
+      </>
+    )
+  }
   return (
     <>
       <PageHeader eyebrow="WHO WE ARE" title="The company" description="A little context about the people, purpose, and place behind Northstar." />

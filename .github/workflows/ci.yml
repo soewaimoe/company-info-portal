@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run ESLint
+      - name: Run Oxlint
         run: npm run lint
 
       - name: Build React application
@@ -47,3 +47,64 @@ jobs:
           name: company-info-portal-build
           path: dist/
           retention-days: 7
+
+  deploy:
+    name: Deploy Preview or Production
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Skip when Vercel secrets are not configured
+        id: config
+        shell: bash
+        run: |
+          if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Vercel deployment skipped: configure VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout source code
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install project dependencies
+        if: steps.config.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Install Vercel CLI
+        if: steps.config.outputs.configured == 'true'
+        run: npm install --global vercel@68.9.0
+
+      - name: Pull Vercel environment
+        if: steps.config.outputs.configured == 'true'
+        run: vercel pull --yes --environment=${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+
+      - name: Build Vercel output
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            vercel build --prod
+          else
+            vercel build
+          fi
+
+      - name: Deploy Vercel output
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            vercel deploy --prebuilt --prod
+          else
+            vercel deploy --prebuilt
+          fi
