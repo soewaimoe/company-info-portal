@@ -1,0 +1,34 @@
+
+[
+  {
+    "testCaseId": "TC-0001",
+    "requirementId": "REQ-001",
+    "module": "Authentication",
+    "feature": "User Login",
+    "testScenario": "Verify successful login with valid credentials",
+    "preconditions": [
+      "User account exists",
+      "User account is active"
+    ],
+    "testSteps": [
+      "Open the login page",
+      "Enter valid email",
+      "Enter valid password",
+      "Click Login"
+    ],
+    "testData": {
+      "email": "test@example.com",
+      "password": "[Use secure test credential]"
+    },
+    "expectedResult": "User successfully logs in and sees authorized content",
+    "actualResult": "",
+    "priority": "High",
+    "testType": "Positive",
+    "automationStatus": "Manual",
+    "executionStatus": "Not Run",
+    "remarks": "Example template only",
+    "sourceFiles": [
+      "src/auth/AuthProvider.jsx"
+    ]
+  }
+]

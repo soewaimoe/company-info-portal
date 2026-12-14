@@ -1,0 +1,39 @@
+
+[
+  {
+    "Test Case ID": "TC-001",
+    "Requirement ID": "REQ-001",
+    "Module": "Authentication",
+    "Feature": "Login",
+    "Test Scenario": "Login with valid credentials",
+    "Preconditions": "User account exists and is active",
+    "Test Steps": "1. Open login page\n2. Enter valid email and password\n3. Click Login",
+    "Test Data": "Valid test account",
+    "Expected Result": "User successfully logs in and sees the dashboard",
+    "Actual Result": "",
+    "Priority": "High",
+    "Test Type": "Functional",
+    "Automation Status": "Manual",
+    "Execution Status": "Not Run",
+    "Remarks": "",
+    "Source Files": "src/auth/AuthProvider.jsx"
+  },
+  {
+    "Test Case ID": "TC-002",
+    "Requirement ID": "REQ-001",
+    "Module": "Authentication",
+    "Feature": "Login",
+    "Test Scenario": "Login with invalid password",
+    "Preconditions": "User account exists",
+    "Test Steps": "1. Open login page\n2. Enter valid email and incorrect password\n3. Click Login",
+    "Test Data": "Valid email with incorrect password",
+    "Expected Result": "Login is rejected and an appropriate error message appears",
+    "Actual Result": "",
+    "Priority": "High",
+    "Test Type": "Negative",
+    "Automation Status": "Manual",
+    "Execution Status": "Not Run",
+    "Remarks": "",
+    "Source Files": "src/auth/AuthProvider.jsx"
+  }
+]
