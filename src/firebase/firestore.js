@@ -1,4 +1,4 @@
-import { db } from '../firebase'
+import { db, isFirebaseConfigured } from '../firebase'
 import {
   addDoc,
   collection,
@@ -16,7 +16,14 @@ import {
   where,
 } from 'firebase/firestore'
 
+function requireFirestore() {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase is not configured. Please check the application environment variables.')
+  }
+}
+
 export async function createRecord(collectionName, data) {
+  requireFirestore()
   if (!data || typeof data !== 'object') throw new Error('Record data is required.')
   return addDoc(collection(db, collectionName), {
     ...data,
@@ -26,6 +33,7 @@ export async function createRecord(collectionName, data) {
 }
 
 export async function updateRecord(collectionName, id, data) {
+  requireFirestore()
   if (!id) throw new Error('Record ID is required.')
   return updateDoc(doc(db, collectionName, id), {
     ...data,
@@ -34,11 +42,13 @@ export async function updateRecord(collectionName, id, data) {
 }
 
 export async function deleteRecord(collectionName, id) {
+  requireFirestore()
   if (!id) throw new Error('Record ID is required.')
   return deleteDoc(doc(db, collectionName, id))
 }
 
 export async function listRecords(collectionName, options = {}) {
+  requireFirestore()
   const constraints = []
   if (options.where) {
     constraints.push(where(...options.where))
@@ -56,6 +66,7 @@ export async function listRecords(collectionName, options = {}) {
 }
 
 export async function countRecords(collectionName, options = {}) {
+  requireFirestore()
   const constraints = []
   if (options.where) constraints.push(where(...options.where))
   const snapshot = await getCountFromServer(query(collection(db, collectionName), ...constraints))
@@ -63,6 +74,7 @@ export async function countRecords(collectionName, options = {}) {
 }
 
 export function watchCollection(collectionName, onData, onError, options = {}) {
+  requireFirestore()
   const constraints = []
   if (options.where) constraints.push(where(...options.where))
   if (options.orderBy) {

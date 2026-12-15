@@ -38,8 +38,54 @@ jobs:
       - name: Run Firestore security tests
         run: npm run test:rules
 
+      - name: Validate Firebase build configuration
+        shell: bash
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
+        run: |
+          required_vars=(
+            VITE_FIREBASE_API_KEY
+            VITE_FIREBASE_AUTH_DOMAIN
+            VITE_FIREBASE_PROJECT_ID
+            VITE_FIREBASE_APP_ID
+          )
+          missing_vars=()
+
+          for name in "${required_vars[@]}"; do
+            value="${!name}"
+            if [[ -z "${value//[[:space:]]/}" ]]; then
+              missing_vars+=("$name")
+            fi
+          done
+
+          if ((${#missing_vars[@]} > 0)); then
+            printf '::error::Missing required Firebase build variable(s): %s\n' "${missing_vars[*]}"
+            exit 1
+          fi
+
+          if [[ "$VITE_FIREBASE_PROJECT_ID" != "company-info-portal" ]]; then
+            echo "::error::VITE_FIREBASE_PROJECT_ID does not match the production project configured for this workflow."
+            exit 1
+          fi
+
+          echo "Required Firebase build configuration is present."
+
       - name: Build production application
         run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
 
       - name: Authenticate with Google Cloud
         uses: google-github-actions/auth@v2
