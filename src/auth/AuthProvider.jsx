@@ -7,7 +7,7 @@ import {
 } from 'firebase/auth'
 import { doc, getDoc } from 'firebase/firestore'
 import { AuthContext } from './AuthContext'
-import { auth, db, isFirebaseConfigured } from '../firebase'
+import { auth, db, initializeAuthPersistence, isFirebaseConfigured } from '../firebase'
 
 const firebaseConfigurationError = 'Firebase is not configured. Please check the application environment variables.'
 
@@ -35,17 +35,27 @@ export function AuthProvider({ children }) {
       setLoading(false)
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      if (active) updateSession(nextUser)
-    }, (authError) => {
-      if (!active) return
-      setError(authError.message || 'Unable to restore your session.')
-      setLoading(false)
-    })
+    let unsubscribe
+    initializeAuthPersistence()
+      .then(() => {
+        if (!active) return
+        unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+          if (active) updateSession(nextUser)
+        }, (authError) => {
+          if (!active) return
+          setError(authError.message || 'Unable to restore your session.')
+          setLoading(false)
+        })
+      })
+      .catch((authError) => {
+        if (!active) return
+        setError(authError.message || 'Unable to initialize session-only authentication. Please refresh the page and try again.')
+        setLoading(false)
+      })
 
     return () => {
       active = false
-      unsubscribe()
+      unsubscribe?.()
     }
   }, [])
 
@@ -94,6 +104,7 @@ export function AuthProvider({ children }) {
     configured: isFirebaseConfigured,
     async signIn(email, password) {
       if (!isFirebaseConfigured || !auth) throw new Error(firebaseConfigurationError)
+      await initializeAuthPersistence()
       await signInWithEmailAndPassword(auth, email, password)
     },
     async signOut() {
