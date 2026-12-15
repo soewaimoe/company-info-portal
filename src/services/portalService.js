@@ -7,7 +7,13 @@ import {
   query,
   where,
 } from 'firebase/firestore'
-import { db } from '../firebase'
+import { db, isFirebaseConfigured } from '../firebase'
+
+function requireFirestore() {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase is not configured. Please check the application environment variables.')
+  }
+}
 
 function toCompany(data, id) {
   if (!data) return null
@@ -61,6 +67,7 @@ function formatAnnouncementDate(timestamp) {
 }
 
 export async function getPortalData(profile = null) {
+  requireFirestore()
   const employeeConstraints = [orderBy('fullName')]
   const announcementConstraints = [orderBy('createdAt')]
   if (profile?.role === 'MANAGER' && profile.department_id) {
@@ -137,6 +144,7 @@ export async function getPortalData(profile = null) {
 }
 
 export function watchPortalData(profile = null, onData, onError) {
+  requireFirestore()
   const listeners = []
   let data = {
     company: null,

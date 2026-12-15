@@ -9,6 +9,8 @@ import { doc, getDoc } from 'firebase/firestore'
 import { AuthContext } from './AuthContext'
 import { auth, db, isFirebaseConfigured } from '../firebase'
 
+const firebaseConfigurationError = 'Firebase is not configured. Please check the application environment variables.'
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -18,7 +20,7 @@ export function AuthProvider({ children }) {
   const currentUserId = useRef(null)
 
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined
+    if (!isFirebaseConfigured || !auth) return undefined
 
     let active = true
     const updateSession = (nextUser) => {
@@ -51,6 +53,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!userId) return undefined
+    if (!isFirebaseConfigured || !db) return undefined
 
     let active = true
     getDoc(doc(db, 'users', userId))
@@ -90,12 +93,15 @@ export function AuthProvider({ children }) {
     error,
     configured: isFirebaseConfigured,
     async signIn(email, password) {
+      if (!isFirebaseConfigured || !auth) throw new Error(firebaseConfigurationError)
       await signInWithEmailAndPassword(auth, email, password)
     },
     async signOut() {
+      if (!isFirebaseConfigured || !auth) throw new Error(firebaseConfigurationError)
       await firebaseSignOut(auth)
     },
     async resetPassword(email) {
+      if (!isFirebaseConfigured || !auth) throw new Error(firebaseConfigurationError)
       await sendPasswordResetEmail(auth, email)
     },
     async retryProfile() {
@@ -103,6 +109,7 @@ export function AuthProvider({ children }) {
       setProfileLoading(true)
       setError('')
       try {
+        if (!isFirebaseConfigured || !db) throw new Error(firebaseConfigurationError)
         const profileSnapshot = await getDoc(doc(db, 'users', userId))
         if (!profileSnapshot.exists()) throw new Error('Your account profile is missing. Ask an administrator to check the Firebase users collection.')
         const data = { id: profileSnapshot.id, ...profileSnapshot.data() }
